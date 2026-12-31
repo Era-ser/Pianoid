@@ -1,5 +1,6 @@
 package com.pianoid.app.ui
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,9 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import com.pianoid.app.audio.PianoSynthEngine
+import com.pianoid.app.audio.PianoTone
 import com.pianoid.app.model.KeyDensity
 import com.pianoid.app.model.PitchQuizEngine
 import com.pianoid.app.model.PitchQuizState
@@ -32,11 +36,24 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val TONE_KEY = "piano_tone"
+
 @Composable
 fun PianoidScreen(
     synthEngine: PianoSynthEngine?,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("pianoid", Context.MODE_PRIVATE)
+    }
+    var tone by remember(preferences) {
+        mutableStateOf(PianoTone.fromId(preferences.getString(TONE_KEY, null)))
+    }
+    LaunchedEffect(synthEngine) {
+        synthEngine?.setTone(tone)
+    }
+
     var keyDensity by remember { mutableStateOf(KeyDensity.MEDIUM) }
     var startWhiteIndex by remember { mutableIntStateOf(PitchTheory.MIDDLE_C_WHITE_INDEX) }
     var sustainEnabled by remember { mutableStateOf(true) }
@@ -75,7 +92,7 @@ fun PianoidScreen(
     }
 
     // Automatically advance to the next ear-training question after a correct answer.
-    LaunchedEffect(quizState.active, quizState.feedback, quizState.targetMidi) {
+    LaunchedEffect(quizState.active, quizState.feedback, quizState.targetMidi, tone) {
         if (quizState.active && quizState.feedback == QuizFeedback.CORRECT) {
             delay(1100L)
             startNewQuizQuestion(quizState)
@@ -112,6 +129,16 @@ fun PianoidScreen(
         canShiftLeft = canShiftLeft,
         canShiftRight = canShiftRight,
         sustainEnabled = sustainEnabled,
+        tone = tone,
+        onToneSelected = { selected ->
+            if (selected != tone) {
+                tone = selected
+                preferences.edit { putString(TONE_KEY, selected.id) }
+                // Queue the tone change before replaying the same question.
+                synthEngine?.setTone(selected)
+                if (quizState.active) quizState.targetMidi?.let { playCueNote(it) }
+            }
+        },
         quizState = quizState,
         quizHighlightMidi = quizHighlightMidi,
         quizHighlightColor = quizHighlightColor,
@@ -144,6 +171,8 @@ fun PianoidScreen(
         },
         onExitQuiz = {
             previewJob?.cancel()
+            synthEngine?.allNotesOff()
+            pressedNotes = emptySet()
             quizState = quizState.copy(active = false, feedback = QuizFeedback.WAITING, targetMidi = null)
         },
         onReplayQuiz = {
@@ -186,6 +215,8 @@ private fun PianoidScreenContent(
     canShiftLeft: Boolean,
     canShiftRight: Boolean,
     sustainEnabled: Boolean,
+    tone: PianoTone,
+    onToneSelected: (PianoTone) -> Unit,
     quizState: PitchQuizState,
     quizHighlightMidi: Int?,
     quizHighlightColor: androidx.compose.ui.graphics.Color?,
@@ -219,6 +250,8 @@ private fun PianoidScreenContent(
             canShiftRight = canShiftRight,
             keyDensity = keyDensity,
             sustainEnabled = sustainEnabled,
+            tone = tone,
+            onToneSelected = onToneSelected,
             quizState = quizState,
             onShiftLeft = onShiftLeft,
             onShiftRight = onShiftRight,
@@ -269,6 +302,8 @@ fun PianoidScreenPreview() {
         canShiftLeft = true,
         canShiftRight = true,
         sustainEnabled = true,
+        tone = PianoTone.DEFAULT,
+        onToneSelected = {},
         quizState = PitchQuizState(),
         quizHighlightMidi = null,
         quizHighlightColor = null,

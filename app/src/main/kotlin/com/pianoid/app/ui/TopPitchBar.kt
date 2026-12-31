@@ -22,11 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pianoid.app.audio.PianoTone
 import com.pianoid.app.model.KeyDensity
 import com.pianoid.app.model.PitchQuizState
 import com.pianoid.app.model.PitchTheory
@@ -42,6 +44,8 @@ fun TopPitchBar(
     canShiftRight: Boolean,
     keyDensity: KeyDensity,
     sustainEnabled: Boolean,
+    tone: PianoTone,
+    onToneSelected: (PianoTone) -> Unit,
     quizState: PitchQuizState,
     onShiftLeft: () -> Unit,
     onShiftRight: () -> Unit,
@@ -56,13 +60,14 @@ fun TopPitchBar(
     onToggleQuizWhiteOnly: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .height(74.dp)
             .background(PitchColors.TopBarBg)
             .padding(horizontal = 14.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (quizState.active) {
             QuizTopBarContent(
@@ -71,7 +76,7 @@ fun TopPitchBar(
                 onRevealQuiz = onRevealQuiz,
                 onNextQuiz = onNextQuiz,
                 onToggleQuizWhiteOnly = onToggleQuizWhiteOnly,
-                onExitQuiz = onExitQuiz,
+                modifier = Modifier.weight(1f),
             )
         } else {
             FreePlayTopBarContent(
@@ -88,9 +93,18 @@ fun TopPitchBar(
                 onResetToMiddleC = onResetToMiddleC,
                 onCycleDensity = onCycleDensity,
                 onToggleSustain = onToggleSustain,
-                onEnterQuiz = onEnterQuiz,
+                modifier = Modifier.weight(1f),
             )
         }
+
+        // Keep both actions within reach even when the other controls scroll.
+        PianoToneMenu(tone = tone, onToneSelected = onToneSelected)
+        ActionChip(
+            text = if (quizState.active) "退出" else "听音",
+            active = quizState.active,
+            activeAccent = PitchColors.QuizCorrect,
+            onClick = if (quizState.active) onExitQuiz else onEnterQuiz,
+        )
     }
 }
 
@@ -109,10 +123,10 @@ private fun FreePlayTopBarContent(
     onResetToMiddleC: () -> Unit,
     onCycleDensity: () -> Unit,
     onToggleSustain: () -> Unit,
-    onEnterQuiz: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -204,13 +218,6 @@ private fun FreePlayTopBarContent(
                 active = sustainEnabled,
                 activeAccent = Color(0xFF38BDF8),
                 onClick = onToggleSustain,
-            )
-
-            ActionChip(
-                text = "听音",
-                active = false,
-                activeAccent = PitchColors.QuizCorrect,
-                onClick = onEnterQuiz,
             )
         }
     }
@@ -409,7 +416,7 @@ private fun QuizTopBarContent(
     onRevealQuiz: () -> Unit,
     onNextQuiz: () -> Unit,
     onToggleQuizWhiteOnly: () -> Unit,
-    onExitQuiz: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val targetPitch = quizState.targetMidi?.let { PitchTheory.pitchOf(it) }
     val guessedPitch = quizState.lastGuessedMidi?.let { PitchTheory.pitchOf(it) }
@@ -435,7 +442,7 @@ private fun QuizTopBarContent(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -490,7 +497,6 @@ private fun QuizTopBarContent(
                 activeAccent = Color(0xFF93C5FD),
                 onClick = onToggleQuizWhiteOnly,
             )
-            ActionChip(text = "退出", active = false, onClick = onExitQuiz)
         }
     }
 }
@@ -512,7 +518,7 @@ private fun ActionChip(
             .clip(RoundedCornerShape(10.dp))
             .background(bg)
             .border(1.dp, borderColor, RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 13.dp),
         contentAlignment = Alignment.Center,
     ) {

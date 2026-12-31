@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The raised keys are negative space so the system tint retains the rhythm. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M29,53 Q29,49 35.5,46 L35.5,56 Q35.5,59 38.3,59 L38.3,72 Q38.3,75 35,75 L32,75 Q29,75 29,72 Z
+            M39.7,59 Q42.5,59 42.5,56 L42.5,44 L45.5,43.4 L45.5,56 Q45.5,59 48.3,59 L48.3,72 Q48.3,75 45,75 L43,75 Q39.7,75 39.7,72 Z
+            M49.7,59 Q52.5,59 52.5,56 L52.5,42 L58.3,40.6 L58.3,72 Q58.3,75 55,75 L53,75 Q49.7,75 49.7,72 Z
+            M59.7,40.2 L65.5,37.6 L65.5,56 Q65.5,59 68.3,59 L68.3,72 Q68.3,75 65,75 L63,75 Q59.7,75 59.7,72 Z
+            M69.7,59 Q72.5,59 72.5,56 L72.5,33 L75,31.5 Q79,29 79,34 L79,72 Q79,75 76,75 L73,75 Q69.7,75 69.7,72 Z" />
+</vector>
