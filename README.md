@@ -26,13 +26,31 @@
 
 四种预设均由本地合成器实时生成，琴型名称仅用于描述风格，未使用厂商采样。每个音最多叠加 12 个分音，按音区调整泛音强度和衰减。各预设的基音都遵循十二平均律（A4 = 440 Hz）。
 
+## 目录结构
+
+```text
+Pianoid/
+├── build-apk.bat                               # Windows 双击一键编译并覆盖本地 Pianoid.apk
+├── app/src/main/kotlin/com/pianoid/app/
+│   ├── MainActivity.kt                         # 入口 Activity、横屏沉浸与挖孔适配
+│   ├── audio/                                  # 合成器、音色预设与音频渲染器
+│   ├── model/                                  # 88 键音高理论与听音练习状态机
+│   └── ui/                                     # 琴键几何、多点触控键盘、顶栏与音色菜单
+├── app/src/test/kotlin/com/pianoid/app/        # 本地 JVM 单元测试
+└── app/src/androidTest/kotlin/com/pianoid/app/ # 设备/模拟器界面测试
+```
+
 ## 下载与安装
 
 前往本仓库 [Releases](https://github.com/Era-ser/Pianoid/releases) 页面下载最新版 `Pianoid.apk` 直接安装（支持 Android 8.0–16，`minSdk 26` / `targetSdk 36`）。
 
 ## 本地构建与测试
 
-需要 JDK 17、Android SDK Platform 37.0 和 Build Tools 36.0.0。Windows 下可将下列命令中的 `./gradlew` 换成 `.\gradlew.bat`。
+需要 JDK 17、Android SDK Platform 37.0 和 Build Tools 36.0.0。
+
+**Windows 一键编译**：直接双击根目录的 `build-apk.bat`，脚本会自动检测 JDK 与系统代理、生成 `app/build/outputs/apk/debug/app-debug.apk` 并覆盖根目录的 `Pianoid.apk`（这两个路径均已被 `.gitignore` 忽略，**不会上传到 GitHub**）。
+
+**命令行方式**（Windows 下可将 `./gradlew` 换成 `.\gradlew.bat`）：
 
 ```bash
 # 运行单元测试
